@@ -79,21 +79,31 @@ class CustomerSupportAgent {
         function: {
           name: "purchaseOrder",
           description:
-            "Place an order for a product with specified quantity. Use this when user wants to purchase a product or place an order.",
+            "Place an order for one or more products with specified quantities. Use this when user wants to purchase products or place an order. Can handle multiple products in a single order.",
           parameters: {
             type: "object",
             properties: {
               userId: { type: "string" },
-              productId: {
-                type: "string",
-                description: "The ID of the product to purchase",
-              },
-              quantity: {
-                type: "number",
-                description: "The quantity of the product to order",
+              products: {
+                type: "array",
+                description: "Array of products to order",
+                items: {
+                  type: "object",
+                  properties: {
+                    productId: {
+                      type: "string",
+                      description: "The ID of the product to purchase",
+                    },
+                    quantity: {
+                      type: "number",
+                      description: "The quantity of this product to order",
+                    },
+                  },
+                  required: ["productId", "quantity"],
+                },
               },
             },
-            required: ["userId", "productId", "quantity"],
+            required: ["userId", "products"],
           },
         },
       },

@@ -108,8 +108,17 @@ export const OPENAI = {
             type: "object",
             properties: {
               orderId: { type: "string" },
-              productId: { type: "string" },
-              quantity: { type: "number" },
+              items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    productId: { type: "string" },
+                    quantity: { type: "number" },
+                    price: { type: "number" },
+                  },
+                },
+              },
               total: { type: "number" },
               status: { type: "string" },
             },

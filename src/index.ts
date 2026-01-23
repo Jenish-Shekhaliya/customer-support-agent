@@ -11,6 +11,89 @@ const rl = readline.createInterface({
 
 const messages: ChatCompletionMessageParam[] = [];
 
+function displayResponse(contentObj: any) {
+  const message = contentObj.message;
+  if (message) {
+    console.log(`AI: ${message}`);
+  }
+
+  // Display products (from getProductList)
+  if (contentObj["products"] && Array.isArray(contentObj["products"])) {
+    console.log("\nProducts:");
+    for (const product of contentObj["products"]) {
+      console.log(`#${product.id} - ${product.name}`);
+      if (product.description) {
+        console.log(`Description: ${product.description}`);
+      }
+      if (product.price !== undefined) {
+        console.log(`Price: $${product.price}`);
+      }
+      console.log(`--------------------------------`);
+    }
+  }
+
+  // Display orders list (from getOrderList)
+  if (contentObj["orders"] && Array.isArray(contentObj["orders"])) {
+    console.log("\nOrders:");
+    for (const order of contentObj["orders"]) {
+      console.log(`Order ID: ${order.id}`);
+      if (order.status) {
+        console.log(`Status: ${order.status}`);
+      }
+      if (
+        order.total !== undefined &&
+        order.total !== null &&
+        !isNaN(order.total)
+      ) {
+        console.log(`Total: $${order.total}`);
+      }
+      console.log(`--------------------------------`);
+    }
+  }
+
+  // Display order details (from getOrderDetails or purchaseOrder)
+  if (contentObj["order"]) {
+    const order = contentObj["order"];
+    console.log("\nOrder:");
+    if (order.orderId) {
+      console.log(`Order ID: ${order.orderId}`);
+    } else if (order.id) {
+      console.log(`Order ID: ${order.id}`);
+    }
+    if (order.status) {
+      console.log(`Status: ${order.status}`);
+    }
+    if (
+      order.total !== undefined &&
+      order.total !== null &&
+      !isNaN(order.total)
+    ) {
+      console.log(`Total: $${order.total}`);
+    }
+
+    // Display order items if available
+    if (order.items && Array.isArray(order.items)) {
+      console.log("\nOrder Items:");
+      for (const item of order.items) {
+        if (item.productId) {
+          console.log(`  Product ID: ${item.productId}`);
+        }
+        if (item.quantity !== undefined) {
+          console.log(`  Quantity: ${item.quantity}`);
+        }
+        if (item.price !== undefined) {
+          console.log(`  Price: $${item.price}`);
+        }
+        if (item.product_name) {
+          console.log(`  Product Name: ${item.product_name}`);
+        }
+        console.log(`  --------------------------------`);
+      }
+    }
+    console.log(`--------------------------------`);
+  }
+}
+
 async function chat() {
   rl.question("\nYou: ", async (userInput) => {
     if (
@@ -51,10 +134,6 @@ async function chat() {
           messages,
           latCalledTool
         );
-        console.log("tool calls:");
-        for (const toolCall of response?.tool_calls || []) {
-          console.log(toolCall);
-        }
         if (response.tool_calls && response.tool_calls.length > 0) {
           // Process only the first tool call per turn to avoid multiple parallel tool calls
           const toolCall = response.tool_calls[0];
@@ -74,16 +153,18 @@ async function chat() {
               const [row] = (
                 await orderHelper.getOrderDetails(toolArgs["orderId"])
               ).rows;
-              console.log(row);
               data = row;
             } else if (tool === "getProductList") {
               const rows = (await productHelper.getProductList()).rows;
               data = rows;
             } else if (tool === "purchaseOrder") {
+              const products = (toolArgs["products"] || []).map((p: any) => ({
+                productId: parseInt(p.productId),
+                quantity: parseInt(p.quantity),
+              }));
               const result = await orderHelper.purchaseOrder(
                 parseInt(toolArgs["userId"]),
-                parseInt(toolArgs["productId"]),
-                parseInt(toolArgs["quantity"])
+                products
               );
               data = result;
             }
@@ -106,8 +187,8 @@ async function chat() {
               typeof response.content === "string"
                 ? JSON.parse(response.content)
                 : response.content;
-            const message = contentObj.message || String(response.content);
-            console.log(`AI: ${message}`);
+            console.log(contentObj);
+            displayResponse(contentObj);
           }
           break;
         }
