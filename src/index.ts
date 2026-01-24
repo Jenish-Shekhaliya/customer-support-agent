@@ -187,7 +187,6 @@ async function chat() {
               typeof response.content === "string"
                 ? JSON.parse(response.content)
                 : response.content;
-            console.log(contentObj);
             displayResponse(contentObj);
           }
           break;
