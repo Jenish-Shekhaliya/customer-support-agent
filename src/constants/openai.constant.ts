@@ -11,6 +11,11 @@ export const OPENAI = {
             description:
               "The OpenAI assistant's response message about the order list",
           },
+          nextAgent: {
+            type: ["string", "null"],
+            description:
+              "Next agent to hand off to: 'order', 'refund', 'product', or 'supervisor'. Use null or empty string when no agent should be called (conversation is done or responding directly).",
+          },
           orders: {
             type: "array",
             items: {
@@ -23,7 +28,7 @@ export const OPENAI = {
             },
           },
         },
-        required: ["message"],
+        required: ["message", "nextAgent"],
       },
     },
   },
@@ -38,6 +43,11 @@ export const OPENAI = {
             type: "string",
             description:
               "The OpenAI assistant's response message about the order details",
+          },
+          nextAgent: {
+            type: ["string", "null"],
+            description:
+              "Next agent to hand off to: 'order', 'refund', 'product', or 'supervisor'. Use null or empty string when no agent should be called (conversation is done or responding directly).",
           },
           order: {
             type: "object",
@@ -59,7 +69,7 @@ export const OPENAI = {
             },
           },
         },
-        required: ["message"],
+        required: ["message", "nextAgent"],
       },
     },
   },
@@ -75,6 +85,11 @@ export const OPENAI = {
             description:
               "The OpenAI assistant's response message about the product list",
           },
+          nextAgent: {
+            type: ["string", "null"],
+            description:
+              "Next agent to hand off to: 'order', 'refund', 'product', or 'supervisor'. Use null or empty string when no agent should be called (conversation is done or responding directly).",
+          },
           products: {
             type: "array",
             items: {
@@ -88,7 +103,7 @@ export const OPENAI = {
             },
           },
         },
-        required: ["message"],
+        required: ["message", "nextAgent"],
       },
     },
   },
@@ -103,6 +118,11 @@ export const OPENAI = {
             type: "string",
             description:
               "The OpenAI assistant's response message confirming the order placement",
+          },
+          nextAgent: {
+            type: ["string", "null"],
+            description:
+              "Next agent to hand off to: 'order', 'refund', 'product', or 'supervisor'. Use null or empty string when no agent should be called (conversation is done or responding directly).",
           },
           order: {
             type: "object",
@@ -124,7 +144,40 @@ export const OPENAI = {
             },
           },
         },
-        required: ["message"],
+        required: ["message", "nextAgent"],
+      },
+    },
+  },
+  searchRefundPolicy: {
+    type: "json_schema",
+    json_schema: {
+      name: "response",
+      schema: {
+        type: "object",
+        properties: {
+          message: {
+            type: "string",
+            description:
+              "The OpenAI assistant's response message about the refund policy search results",
+          },
+          nextAgent: {
+            type: ["string", "null"],
+            description:
+              "Next agent to hand off to: 'order', 'refund', 'product', or 'supervisor'. Use null or empty string when no agent should be called (conversation is done or responding directly).",
+          },
+          results: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                content: { type: "string" },
+                similarity: { type: "number" },
+                chunkIndex: { type: "number" },
+              },
+            },
+          },
+        },
+        required: ["message", "nextAgent", "results"],
       },
     },
   },
@@ -137,10 +190,16 @@ export const OPENAI = {
         properties: {
           message: {
             type: "string",
-            description: "The OpenAI assistant's response message",
+            description:
+              "The OpenAI assistant's response message (or category name when routing)",
+          },
+          nextAgent: {
+            type: ["string", "null"],
+            description:
+              "Next agent to hand off to: 'order', 'refund', 'product', or 'supervisor'. Use null or empty string when no agent should be called (e.g. greeting, general reply, or out-of-scope).",
           },
         },
-        required: ["message"],
+        required: ["message", "nextAgent"],
       },
     },
   },
