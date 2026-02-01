@@ -4,8 +4,7 @@ import { BaseMessage } from "@langchain/core/messages";
 /** Runtime state schema for StateGraph. Use this when constructing the graph. */
 export const AgentStateAnnotation = Annotation.Root({
   messages: Annotation<BaseMessage[]>({
-    reducer: (left, right) =>
-      left.concat(Array.isArray(right) ? right : [right]),
+    reducer: (prev, next) => prev.concat(Array.isArray(next) ? next : [next]),
     default: () => [],
   }),
   nextAgent: Annotation<string | undefined>(),
@@ -15,15 +14,15 @@ export const AgentStateAnnotation = Annotation.Root({
   responseData: Annotation<Record<string, unknown> | unknown[] | undefined>(),
   /** Data gathered by specialists (order, refund, product); supervisor formats this and ends. */
   accumulatedData: Annotation<Record<string, unknown>>({
-    value: (left, right) => ({
-      ...(typeof left === "object" && left !== null ? left : {}),
-      ...(typeof right === "object" && right !== null ? right : {}),
+    value: (prev, next) => ({
+      ...(typeof prev === "object" && prev !== null ? prev : {}),
+      ...(typeof next === "object" && next !== null ? next : {}),
     }),
     default: () => ({}),
   }),
   /** Number of specialist steps so far; used to cap handoffs and prevent infinite loops. */
   handoffCount: Annotation<number>({
-    value: (_, right) => (right !== undefined ? right : 0),
+    value: (_prev, next) => (next !== undefined ? next : 0),
     default: () => 0,
   }),
 });
