@@ -20,11 +20,8 @@ export const AgentStateAnnotation = Annotation.Root({
     }),
     default: () => ({}),
   }),
-  /** Number of specialist steps so far; used to cap handoffs and prevent infinite loops. */
-  handoffCount: Annotation<number>({
-    value: (_prev, next) => (next !== undefined ? next : 0),
-    default: () => 0,
-  }),
+  /** Number of specialist steps so far; used to cap handoffs and prevent infinite loops. Last write wins. */
+  handoffCount: Annotation<number>(),
 });
 
 /** Inferred state type for use in nodes. */
